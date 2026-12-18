@@ -1,0 +1,132 @@
+<style>
+  .hq-wrap { max-width: 720px; margin: 24px auto; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: #1f2937; line-height: 1.5; }
+  .hq-sub { margin: 0 0 20px; color: #6b7280; }
+  .hq-card { border: 1px solid #e5e7eb; border-radius: 12px; padding: 18px 20px; margin-bottom: 16px; background: #fff; }
+  .hq-num { font-size: 0.8rem; font-weight: 600; color: #2563eb; text-transform: uppercase; letter-spacing: 0.04em; }
+  .hq-q { font-weight: 600; margin: 4px 0 12px; }
+  .hq-opt { display: block; width: 100%; text-align: left; padding: 10px 14px; margin: 8px 0; border: 1px solid #d1d5db; border-radius: 8px; background: #f9fafb; font: inherit; color: inherit; cursor: pointer; }
+  .hq-opt:hover:not(:disabled) { background: #eff6ff; border-color: #93c5fd; }
+  .hq-opt:disabled { cursor: default; }
+  .hq-opt.hq-right { background: #ecfdf5; border-color: #10b981; }
+  .hq-opt.hq-wrong { background: #fef2f2; border-color: #ef4444; }
+  .hq-fb { display: none; margin-top: 10px; padding: 10px 14px; border-radius: 8px; background: #f3f4f6; font-size: 0.95rem; }
+  .hq-fb strong { display: block; margin-bottom: 2px; }
+  .hq-score { display: none; text-align: center; padding: 16px; border-radius: 12px; background: #eff6ff; font-weight: 600; }
+  .hq-reset { margin-top: 10px; padding: 8px 16px; border: none; border-radius: 8px; background: #2563eb; color: #fff; font: inherit; cursor: pointer; }
+</style>
+
+<div class="hq-wrap" id="hq-quiz">
+  <p class="hq-sub">Four quick questions based on our findings. No stats background needed.</p>
+  <div id="hq-questions"></div>
+  <div class="hq-score" id="hq-score"></div>
+</div>
+
+<script>
+(function () {
+  var questions = [
+    {
+      q: "Two countries have almost the same income level, but one scores much higher on development (health, schooling). What does our analysis suggest about their happiness?",
+      options: [
+        "The more developed one will almost certainly be happier",
+        "The more developed one won't necessarily be happier",
+        "The more developed one will probably be less happy",
+        "They'll have exactly the same happiness score"
+      ],
+      answer: 1,
+      explain: "Across all countries, more developed places tend to be happier. But among countries with similar incomes, higher development didn't reliably go with more happiness."
+    },
+    {
+      q: "At first, the gap between the world's happiest and least happy countries seemed to be growing after 2020. What changed the picture?",
+      options: [
+        "The pandemic made every country less happy by the same amount",
+        "Wealthy countries suddenly became much happier",
+        "One country's dramatic collapse was stretching the gap on its own",
+        "The survey switched to a different scoring scale"
+      ],
+      answer: 2,
+      explain: "Afghanistan's happiness fell sharply after 2021. Leave it out, and the gap between the happiest and least happy countries is actually getting smaller."
+    },
+    {
+      q: "Which statement best fits what we found about money and happiness?",
+      options: [
+        "Richer countries tend to be happier, but fast-growing economies aren't necessarily happier",
+        "The faster an economy grows, the happier its people become",
+        "Money has nothing to do with happiness",
+        "Income is the only thing that determines happiness"
+      ],
+      answer: 0,
+      explain: "How wealthy a country is tracks closely with happiness. How quickly its economy is growing barely does."
+    },
+    {
+      q: "Countries with longer life expectancy tend to be happier. Which conclusion goes too far?",
+      options: [
+        "Longer lives and higher happiness tend to show up together",
+        "Health seems to matter for well-being",
+        "If a country raises life expectancy, its people will definitely become happier",
+        "It's worth looking into further"
+      ],
+      answer: 2,
+      explain: "Our results show patterns, not proof of cause. Wealthy countries, for example, may have both longer lives and happier people for other reasons."
+    }
+  ];
+
+  var container = document.getElementById("hq-questions");
+  var scoreBox = document.getElementById("hq-score");
+  var answered = 0, correct = 0;
+
+  function render() {
+    container.innerHTML = "";
+    scoreBox.style.display = "none";
+    answered = 0; correct = 0;
+
+    questions.forEach(function (item, qi) {
+      var card = document.createElement("div");
+      card.className = "hq-card";
+      card.innerHTML = '<div class="hq-num">Question ' + (qi + 1) + ' of ' + questions.length + '</div><div class="hq-q"></div>';
+      card.querySelector(".hq-q").textContent = item.q;
+
+      var fb = document.createElement("div");
+      fb.className = "hq-fb";
+
+      item.options.forEach(function (text, oi) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "hq-opt";
+        btn.textContent = text;
+        btn.addEventListener("click", function () {
+          var btns = card.querySelectorAll(".hq-opt");
+          btns.forEach(function (b) { b.disabled = true; });
+          btns[item.answer].classList.add("hq-right");
+          var isRight = oi === item.answer;
+          if (!isRight) btn.classList.add("hq-wrong"); else correct++;
+          fb.innerHTML = "<strong>" + (isRight ? "Correct!" : "Not quite.") + "</strong>";
+          fb.appendChild(document.createTextNode(item.explain));
+          fb.style.display = "block";
+          answered++;
+          if (answered === questions.length) showScore();
+        });
+        card.appendChild(btn);
+      });
+
+      card.appendChild(fb);
+      container.appendChild(card);
+    });
+  }
+
+  function showScore() {
+    scoreBox.innerHTML = "You got " + correct + " out of " + questions.length + "!<br>";
+    var again = document.createElement("button");
+    again.type = "button";
+    again.className = "hq-reset";
+    again.textContent = "Try again";
+    again.addEventListener("click", function () {
+      render();
+      document.getElementById("hq-quiz").scrollIntoView({ behavior: "smooth" });
+    });
+    scoreBox.appendChild(again);
+    scoreBox.style.display = "block";
+  }
+
+  render();
+})();
+</script>
